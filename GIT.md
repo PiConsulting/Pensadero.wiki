@@ -14,7 +14,8 @@ Varios caminos que conducen a Roma jaaja
 
 	- Pararse en carpeta donde esta el/los proyectos a gestionar por git
 	
-	-> git init 
+	-> git init
+
 	-> git remote add origin UrlRepoVacioDevOps
 	-> git add .
 	-> git commit -m "first commit"
