@@ -22,11 +22,11 @@ Varios caminos que conducen a Roma jaaja
 
 	`-> git commit -m "first commit"`
 
-	`-> git push `
+	`-> git push`
 
 	_(alerta de rama no trackeada)_
 
-`	-> git push --set-upstream origin master`
+       `-> git push --set-upstream origin master`
 	
 	LISTO
 	- La próxima vez, comandos básicos de trabajo: 
