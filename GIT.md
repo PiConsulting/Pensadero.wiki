@@ -14,14 +14,19 @@ Varios caminos que conducen a Roma jaaja
 
 	- Pararse en carpeta donde esta el/los proyectos a gestionar por git
 	
-	-> git init
+	`-> git init`
 
-	-> git remote add origin UrlRepoVacioDevOps
-	-> git add .
-	-> git commit -m "first commit"
-	-> git push 
+        `-> git remote add origin UrlRepoVacioDevOps`
+
+	`-> git add .`
+
+	`-> git commit -m "first commit"`
+
+	`-> git push `
+
 	_(alerta de rama no trackeada)_
-	-> git push --set-upstream origin master
+
+`	-> git push --set-upstream origin master`
 	
 	LISTO
 	- La próxima vez, comandos básicos de trabajo: 
