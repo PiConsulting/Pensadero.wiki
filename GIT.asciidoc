@@ -1,0 +1,184 @@
+*CONSIDERACIONES*
+
+* Primero que todo, instalar GIT: https://git-scm.com/downloads
+* Diferenciar repositorio local de repositorio remoto. Lo mismo con las ramas: si creo una rama local, no estoy creando rama remota, y viceversa.
+* Git es un mundo, como cada tecnología. Asique esto es tan solo la punta del iceberg. (Y yo no conozco todo el iceberg jaja). Sumen info cuando deseen.
+
+-
+
+*INTEGRAR REPO AZURE DEVOPS*
+
+Varios caminos que conducen a Roma jaaja. Mencionaré 3 opciones.
+
+. Inicializar repo local y empujar a repo remoto (si el repo remoto no fue inicializado, es decir, está vacío -ni siquiera un readme-)
+
+  Pararse en carpeta donde está el/los proyectos a gestionar por git
+    -> git init                                       (inicializa repo)
+    -> git remote add origin UrlRepoVacioDevOps       (referencia a repo remoto vacío)
+    -> git add .                                      (agrego todo los cambios al commit)
+    -> git commit -m "first commit"                   (confirmo commit con mensaje de descripción)
+    -> git push                                       (empujo al repo remoto)
+    (saldrá alerta de rama no trackeada, con un comando sugerido como el siguiente)
+    -> git push --set-upstream origin master          (trackea nuestra rama actual -debería ser master- con master remoto)
+    LISTO
+
+    Para seguir trabajando, estos son comandos básicos de trabajo: 
+        -> git pull         (antes de empezar a trabajar para traerse todo en caso que hubiera cambios en remoto)
+        Al terminar la jornada, una tarea, o querer guardar porque quiero limitar los cambios del commit para asociarlo con cierta task de azure devops
+        -> git add .        (el punto indica que agregamos todos los cambios al commit. Se pueden deshacer, o incluir solo los archivos que se quiera, explicitandolo)
+        -> git commit -m "message commit"
+        -> git push
+        
+. Iniciar repo remoto, clonar a local, y empezar a trabajar desde ahi. Si ya se tenía cosas trabajadas, copy paste adentro del repo. 
+
+    - En Azure DevOps, si crearon un repo vacío, hacer clic en Initialize, lo cual inicia el repo con un README. Si lo crearon ya con el README, saltear paso.
+    - Obtener url del repo, el cual se obtiene en el botón clone, en la zona superior derecha.
+    - En la consola de GIT, o VSCode, pararse en la carpeta local donde se quiere setear el repo, con git bash, o en vs code.
+
+    -> git clone UrlRepoDevOps      (siendo UrlRepoDevOps la que copiamos del repositorio remoto)
+        
+. Situación en la que iniciaste un repo local, y también tenes un repo remoto con contenido (aunque sea solo el README, pero tiene contenido).
+
+    - Se supone que en este escenario, al menos una vez hiciste un git init en el repo local (verificar con carpeta oculta .git), y tenes cierto contenido (proyecto, notebooks, apis, doc, etc).
+    - Se supone que ya tenes un cierto contenido en el repo remoto (aunque fuera solo el README, pero podrías tener de todo). 
+    
+   Como combinar dos repos que vienen siendo distintos?
+    
+    -> Podrías simplemente seguir el escenario 2 en otra carpeta, y hacer copy paste del contenido de tu repo local a la nueva carpeta (donde ya tambien tenes un repo local pero que esta trackeado con el remoto).
+    
+    ó 
+    
+    -> git remote add origin UrlRepoDevOps    (referencia a repo remoto)
+    -> git push                               (alerta de rama no trackeada)
+    -> git push --set-upstream origin master  (traerá un error, de que no hay match entre ramas. Esto es porque hay contenido en remoto, que no tenes en local. No podes subir contenido, hasta no tener al menos todo lo remoto en local).
+    -> git pull origin master                 (dando por sentado que estas en master local, le pedis que te traiga todo lo de master remoto y lo combine con lo que tenes en local).
+    -> git status                             (no lo mencione antes, pero sirve en cualquier paso para revisar en que estado esta el repo -cambios hechos, cambios agregados al commit, etc).
+
+    Con git status, ahora debería aparecer listado los archivos que tenes en local pero no en remoto, y ni aparecer los que estan en ambos, justamente por esa razón. No hay nada nuevo (salvo que lo modifiques).
+    
+    Y ahora el clásico:
+    -> git add . 
+    -> git commit -m "commit message"
+    -> git push
+    (alerta de rama no trackeada) 
+Esto es porque si bien trajiste lo de la rama remota, no significa que las hayas sincronizado, asociado, etc. Ahora si usar el comando que recomienda por linea de comandos.
+    -> git push --set-upstream origin master
+
+-
+
+*ANTES DE COMENZAR MI JORNADA*
+
+Siempre es importante actualizar el repo local, porque alguien puede haber subido cambios a remoto, y traerá problemas al momento de realizar push, o merge:
+
+    -> git pull (me traigo el repo actualizado, con o sin cambios).
+
+-
+
+*SUBIR CAMBIOS*
+
+Esto es mas de lo mismo que ya vinimos viendo:
+
+    -> git status
+    -> git add .  ó  git add nombreArchivos
+    -> git commit -m "mensaje del commit"
+    -> git push 
+
+-
+
+*POLÍTICAS DE RAMAS*
+
+Se suele usar ciertas ramas con objetivos específicos. Aunque hay muchos criterios, este suele ser el mas utilizado:
+
+        -> *rama master:* Solo se suben versiones productivas. Suele haber pipelines configurados a esta rama, para que todo lo que se sube actualice (implemente) los ambientes de producción.
+        -> *rama testing:* es opcional. Suele tener pipelines asociados para implementar en ambientes de testing (idénticos a producción). Sirven para evaluar como impactarían los cambios en producción.
+        -> *rama develop:* Suele hacer de rama de combinación. En esta rama se unen distintas ramas de trabajo, se integran y se realizan pruebas de esas integraciones.
+        -> *rama feature_blabla o issue_blabla o task_blabla:* el blabla sería la tarea específica que se realiza. Una acción de back, front, docker, etc. Una por tarea. Ej: feature_loginUsuarios. Estas ramas son las que luego se fusionan/mergean a develop.
+        -> *rama hotfix_blabla:* cuando hay que resolver URGENTE un problema en producción. Blabla sería el motivo o causa del problema que se tiene que resolver. Una vez resuelto, se mergea a Testing (opcional), se evalúa el impacto y si resuelve el problema, y luego se mergea a master y finalmente a develop para que quede actualizada la rama de desarrollo.
+        
+-   
+        
+*MERGEO DE RAMAS*
+
+Me paro en la rama destino donde quiero que se combinen los cambios, y hago referencia a la rama origen de donde quiero que vengan los cambios.
+
+Ej.: hice un cambio en feature_recuperarContraseña, y quiero mergear a develop. 
+    
+        -> git checkout develop                                     (me paro en develop)
+        -> git merge feature_recuperarContraseña                    (si tengo algún conflicto, resolver en IDE)
+        -> git status para confirmar que no quedan conflictos
+        Hasta acá mergeamos en local. Pero esto no impacto en remoto aún. Entonces usamos los comandos de SUBIR CAMBIOS
+        -> git add .
+        -> git commit -m "merge from feature_recuperarContraseña"
+        -> git push
+      
+-
+
+*ME EQUIVOQUE EN EL MENSAJE DEL COMMIT / NO ME GUSTA EL MENSAJE DEL COMMIT*
+
+Esto obviamente se puede hacer antes del push. Luego del push ya esta todo confirmado y enviado a remoto.
+        
+        -> git commit --amend -m "New commit message." 
+
+-
+
+*QUE RAMAS EXISTEN O HAY?*
+
+        -> git branch         (lista ramas locales)
+        -> git branch -a     (lista ramas locales y remotas)
+        
+-
+
+*QUIERO CREAR UNA RAMA*
+
+Primero que todo, pararse desde la rama desde la cual quiero abrir la nueva:
+
+Por ej.: Tengo solo master y testing, quiero crear develop a partir de master.
+
+         -> git checkout master             (me aseguro pararme en master)
+         -> git branch develop              (creo rama develop a partir de master)
+    Pero sigo parado en master aún.
+         -> git checkout develop            (para pararme en mi nueva rama)
+
+-
+
+*QUIERO ELIMINAR RAMAS, HAY DEMASIADAS, MUCHAS VIEJAS SIN SENTIDO*
+
+         -> git branch -d nombreBranch                     (elimino branch local)
+         -> git push origin --delete nombreBranch         (elimino branch remota)
+
+-
+
+*ACTUALIZAR GIT*
+
+         -> git update-git-for-windows
+
+-
+
+*ESTRATEGIA PARA VOLVER A COMMIT ANTERIOR*
+
+Supongamos que estamos en develop, y quiero volver 2 commits atrás. Lo que tengo que hacer es buscar el ID del commit, pararme sobre el, abrir una rama a partir de el, y usar una estrategia llamada "ours" para "pisar" develop con el contenido del commit anterior (pero no me pararía en ese commit, sino que genero un nuevo commit, con igual contenido al anterior).
+
+    -> git checkout develop            (me paro en develop)
+    -> git log                         (veo el historial de commits con sus IDs. Identifco el que busco)
+    -> git checkout idCommit           (me paro en el commit al que quiero volver)
+    -> git branch nuevaRama            (creo una rama a partir del commit)
+    -> git checkout nuevaRama          (me paro en la nuevaRama que en realidad viene a ser idéntica a develop en un commit anterior)
+    -> git merge -s ours develop       (le estoy indicando que voy a realizar un merge sabiendo lo que tiene develop pero ignorandolo. Es decir se le va a dar bola al contenido/historial de nuevaRama)
+    -> git checkout develop            (me paro en develop)
+    -> git merge nuevaRama             (mergea nuevaRama -commit anterior- sobre develop, pisando todo el contenido, pero creando un nuevo commit. No vuelve al commit anterior, sino que crea uno nuevo con el mismo contenido -no es lo mismo-)
+    
+    Listo, ahora en develop estoy en un nuevo commit, pero que es idéntico a un commit anterior al que quería volver
+
+    !!! No olvidar que todo esto se produjo en local. Faltarian los siempre útiles: git add . / git commit -m "regreso a commit idCommit" / git push
+    
+-
+
+*OTROS UTILES* 
+    
+      -> git rm --cached -r VecindApp/bin                          (Dejar de rastrear docs o carpetas)
+      -> git branch | grep "<pattern>"                             (Veo ramas que cumplen cierta expresion regular. Ejemplo "task_")
+      -> git branch -a | grep "<pattern>"                          (Lo mismo que lo anterior pero con ramas remotas)
+      -> git branch | grep "<pattern>" | xargs git branch -D       (Eliminacion de ramas multiples.)
+
+      -> git remote add pb https://github.com/paulboone/ticgit     (asociar nombre a repo remoto)
+      -> git clone pb                                              (ejemplo de utilización del nombre para clonar, y no andar con la url)
